@@ -1,0 +1,391 @@
+% laporan.tex -- Laporan Fisika Terapan: Mesin Atwood dengan Katrol Bermassa
+% Kompilasi: pdflatex laporan.tex  (dua kali). Di Overleaf: unggah seluruh folder proyek.
+% Angka hasil (parameter.tex, tabel_hasil.tex) dibuat otomatis oleh analyze.py.
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[indonesian,provide=*]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\graphicspath{{figures/}}
+\input{results/parameter.tex}
+\input{results/arduino_vs_python.tex}
+
+\title{\textbf{Pembuktian Peran Momen Inersia dan Torsi Gesek pada Katrol: \\
+Studi Kasus Mesin Atwood dengan Simulasi Python, Arduino, dan Gnuplot}}
+\author{Anggota Kelompok \textbf{}\\
+\textbf{Alhaadi Rizqi Siddiq-2042261032}, \textbf{Marvel Ferdinand-204226113}, \textbf{}\\[4pt]
+Teknik Instrumentasi, Fakultas Vokasi, ITS\\
+Mata kuliah Fisika Terapan}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Mesin Atwood sering dihitung dengan anggapan katrol tak bermassa dan tanpa gesekan. Laporan ini
+menguji anggapan tersebut menggunakan hukum gerak rotasi $\sum\tau = I\alpha$. Tiga tingkat model
+dibandingkan dengan data encoder virtual (KY-040): model ideal, model dengan momen inersia $I$,
+dan model dengan $I$ serta torsi gesek $\tau_f$. Model ideal menyimpang rata-rata
+\errIdealKal\,\% dari percepatan terukur, model dengan $I$ menyimpang \errIKal\,\%, sedangkan model
+lengkap hanya \errFullKal\,\% pada data kalibrasi dan \errFullVal\,\% pada data uji yang tidak
+dipakai dalam regresi. Hasil regresi memberikan $I=$ \Ifit\ dan $\tau_f=$ \taufit.
+\end{abstract}
+
+%=============================================================================
+\section{Pendahuluan}
+\subsection{Studi kasus}
+Dua beban bermassa $m_1$ dan $m_2$ ($m_2>m_1$) digantung pada tali yang dilewatkan di atas katrol
+berjari-jari $r$. Katrol berupa cakram pejal bermassa $M$ yang berputar pada poros dengan gesekan.
+Gerak rotasi katrol inilah yang menghubungkan studi kasus ini dengan dinamika rotasi.
+
+\subsection{Pertanyaan penelitian}
+\begin{enumerate}
+  \item Berapa besar kesalahan percepatan bila katrol dianggap tak bermassa?
+  \item Seberapa baik model $\sum\tau = I\alpha$ (dengan torsi gesek) menjelaskan data?
+  \item Dalam kondisi apa model tersebut tidak lagi berlaku?
+\end{enumerate}
+
+\subsection{Sumber}
+Landasan teori memakai modul Dinamika Rotasi (Part 1) mata kuliah Fisika Terapan, khususnya
+persamaan $\tau = I\alpha + \tau_f$ pada Praktikum 1 \cite{modul}, serta buku teks fisika dasar
+\cite{hrw}. Penyajian ketidakpastian mengikuti pedoman GUM \cite{gum}.
+
+%=============================================================================
+\section{Model Fisika dan Penurunan}
+\subsection{Diagram benda bebas}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth, scale=1.1]
+  \draw[thick] (-1.6,3.4) -- (1.6,3.4);
+  \draw[thick,fill=gray!20] (0,2.4) circle (0.8);
+  \fill (0,2.4) circle (0.05);
+  \draw[dashed] (0,2.4) -- (0.8,2.4) node[midway,above] {$r$};
+  \node at (-0.35,2.0) {$I$};
+  \draw[->,thick] (0,2.9) arc (90:15:0.5) node[midway,above right] {$\alpha,\tau_f$};
+  \draw[thick] (-0.8,2.4) -- (-0.8,0.3);
+  \draw[thick] (0.8,2.4) -- (0.8,-0.5);
+  \draw[fill=blue!15] (-1.1,-0.3) rectangle (-0.5,0.3); \node at (-0.8,0) {$m_1$};
+  \draw[fill=red!15]  (0.5,-1.1) rectangle (1.1,-0.5); \node at (0.8,-0.8) {$m_2$};
+  \draw[->,thick,red!70!black] (-1.4,0) -- (-1.4,1.0) node[midway,left] {$T_1$};
+  \draw[->,thick] (-1.4,0) -- (-1.4,-1.0) node[midway,left] {$m_1 g$};
+  \draw[->,thick,red!70!black] (1.45,-0.8) -- (1.45,0.2) node[midway,right] {$T_2$};
+  \draw[->,thick] (1.45,-0.8) -- (1.45,-1.8) node[midway,right] {$m_2 g$};
+  \draw[->,green!50!black,thick] (-2.4,-0.4) -- (-2.4,0.4) node[midway,left] {$a$};
+  \draw[->,green!50!black,thick] (2.5,0.0) -- (2.5,-0.8) node[midway,right] {$a$};
+\end{tikzpicture}
+\caption{Diagram benda bebas mesin Atwood. $m_2$ bergerak turun, $m_1$ naik, katrol berputar
+dengan percepatan sudut $\alpha$ melawan torsi gesek $\tau_f$.}
+\end{figure}
+
+\subsection{Penurunan}
+Dengan tali tidak slip, tidak bermassa, dan tidak meregang, $a=\alpha r$ dan tegangan di kedua
+sisi katrol berbeda ($T_1\neq T_2$):
+\begin{align}
+  T_1 - m_1 g &= m_1 a, \label{eq:m1}\\
+  m_2 g - T_2 &= m_2 a, \label{eq:m2}\\
+  (T_2 - T_1)\,r - \tau_f &= I\alpha. \label{eq:kat}
+\end{align}
+Dari (\ref{eq:m1}) dan (\ref{eq:m2}),
+$T_2-T_1=(m_2-m_1)g-(m_1+m_2)a$. Disubstitusikan ke (\ref{eq:kat}) dengan $a=\alpha r$:
+\begin{equation}
+  \alpha\left[I+(m_1+m_2)r^2\right]=(m_2-m_1)g\,r-\tau_f .
+\end{equation}
+Sehingga percepatan linear sistem:
+\begin{equation}
+  \boxed{a=\frac{(m_2-m_1)g-\tau_f/r}{m_1+m_2+I/r^2}} \label{eq:lengkap}
+\end{equation}
+\textbf{Pemeriksaan satuan.} Pembilang: N $-$ (N\,m)/m $=$ N. Penyebut: kg $+$ (kg\,m$^2$)/m$^2$ $=$ kg.
+Hasilnya N/kg $=$ m/s$^2$ (benar).
+
+\subsection{Tiga tingkat model}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Model & Anggapan & Percepatan \\
+\midrule
+1 (ideal) & $I=0$, $\tau_f=0$ & $a_1=\dfrac{(m_2-m_1)g}{m_1+m_2}$ \\[8pt]
+2 (+$I$) & $\tau_f=0$ & $a_2=\dfrac{(m_2-m_1)g}{m_1+m_2+I/r^2}$ \\[8pt]
+3 (+$I$, $\tau_f$) & lengkap & $a_3$ menurut (\ref{eq:lengkap}) \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\noindent Dari definisi di atas diperoleh hubungan sederhana, $a_1/a_2 = 1 + \dfrac{I}{r^2(m_1+m_2)}$,
+sehingga galat model ideal terhadap model 2 sama dengan
+\begin{equation}
+  \frac{a_1-a_2}{a_2}=\frac{I/r^2}{m_1+m_2}. \label{eq:galat}
+\end{equation}
+Katrol dapat diabaikan hanya bila $I/r^2\ll m_1+m_2$. Untuk cakram pejal, $I_{\text{geom}}=\tfrac12Mr^2$,
+sehingga $I/r^2=M/2$.
+
+\subsection{Linearisasi untuk menentukan $I$ dan $\tau_f$}
+Dari (\ref{eq:kat}), torsi bersih pada katrol dapat ditulis
+\begin{equation}
+  \tau \equiv r\left[(m_2-m_1)g-(m_1+m_2)a\right] = I\alpha+\tau_f ,
+\end{equation}
+sehingga regresi linear $\tau$ terhadap $\alpha$ memberikan $I$ (kemiringan) dan $\tau_f$ (titik potong),
+sama dengan metode pada modul \cite{modul}.
+
+%=============================================================================
+\section{Implementasi Python}
+Program terdiri dari tiga berkas yang dijalankan berurutan:
+\begin{enumerate}
+  \item \texttt{generate\_data.py}: percobaan virtual. Gerak sistem diintegrasikan dengan RK4, lalu
+        waktu setiap pulsa encoder dicatat dengan jitter 0,5 ms. Hasil: \texttt{data/runs.csv}.
+  \item \texttt{analyze.py}: mencocokkan $\theta(t)=at^2+bt+c$ ($\alpha=2a$), melakukan regresi
+        $\tau$--$\alpha$, membandingkan tiga model, dan menulis berkas untuk Gnuplot dan \LaTeX.
+  \item \texttt{plot.gp}: membuat grafik dengan Gnuplot.
+  \item \texttt{bandingkan\_arduino.py}: membandingkan keluaran Serial Arduino dengan hasil Python.
+\end{enumerate}
+Keterulangan: bibit acak tetap (\texttt{SEED = 2026}), seluruh parameter ada di \texttt{params.py}, dan
+satu-satunya pustaka Python yang dibutuhkan adalah NumPy. Perintah lengkap tercantum di \texttt{README.md}.
+
+Sistem ``nyata'' pada percobaan virtual sengaja berbeda dari model: nilai $I$ sebenarnya,
+torsi gesek yang bervariasi 5\,\% antar-percobaan, dan gesekan kental yang tidak dimasukkan
+ke model. Dengan begitu model harus \emph{menemukan} parameternya lewat regresi, bukan membaca
+jawaban yang sudah diketahui.
+
+%=============================================================================
+\section{Kaitan Instrumentasi}
+\subsection{Rantai pengukuran}
+Encoder KY-040 dipasang pada poros katrol $\rightarrow$ Arduino membaca pulsa lewat pin interupsi
+(D2) dan mencatat \texttt{micros()} $\rightarrow$ data CSV dikirim lewat Serial $\rightarrow$ Python
+menghitung $\alpha$, $I$, dan $\tau_f$. Sketch \texttt{arduino/atwood\_encoder.ino} memiliki dua mode:
+simulasi virtual (tanpa komponen) dan encoder asli.
+
+\subsection{Resolusi dan pencuplikan}
+Dengan 20 pulsa per putaran, resolusi sudut $\delta\theta=2\pi/20=0{,}314$ rad, setara
+$r\,\delta\theta\approx 9{,}4$ mm panjang tali per pulsa. Bila kecepatan sudut dihitung dari cuplikan
+tiap 20 ms seperti pada modul \cite{modul}, ketelitiannya hanya
+$\delta\omega\approx\delta\theta/\Delta t = 15{,}7$ rad/s, padahal katrol berputar sekitar 50 rad/s
+pada akhir gerak. Karena itu sketch mencatat \emph{waktu setiap pulsa} (pewaktuan berbasis
+kejadian), dan $\alpha$ diperoleh dari regresi atas puluhan pulsa, tidak dari dua titik data.
+
+\subsection{Keterbatasan KY-040}
+KY-040 adalah encoder mekanis untuk knob. Kontaknya dapat memantul (\emph{bouncing}, sehingga sketch
+memakai penyaring 1 ms) dan memiliki \emph{detent} yang menambah torsi gesek tidak konstan pada
+perangkat keras asli. Untuk percobaan fisik, encoder optik atau photointerrupter lebih sesuai.
+
+%=============================================================================
+\subsection{Rangkaian}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth, font=\small]
+  \draw[thick,fill=blue!8] (0,0) rectangle (3,3.4);
+  \node[font=\bfseries] at (1.5,3.05) {Arduino Uno};
+  \node[anchor=east] at (2.9,2.3) {D2 (INT0)};
+  \node[anchor=east] at (2.9,1.65) {D3};
+  \node[anchor=east] at (2.9,1.0) {5V};
+  \node[anchor=east] at (2.9,0.35) {GND};
+  \draw[thick,fill=green!8] (6.5,0) rectangle (9.5,3.4);
+  \node[font=\bfseries] at (8,3.05) {KY-040};
+  \node[anchor=west] at (6.6,2.3) {CLK};
+  \node[anchor=west] at (6.6,1.65) {DT};
+  \node[anchor=west] at (6.6,1.0) {+};
+  \node[anchor=west] at (6.6,0.35) {GND};
+  \draw[thick,red!70!black]   (3,2.3)  -- (6.5,2.3);
+  \draw[thick,orange!80!black](3,1.65) -- (6.5,1.65);
+  \draw[thick,red]            (3,1.0)  -- (6.5,1.0);
+  \draw[thick,black]          (3,0.35) -- (6.5,0.35);
+  \node[font=\footnotesize,gray] at (8,-0.35) {pin SW tidak dipakai};
+  \node[font=\footnotesize,gray] at (4.75,-0.35) {kabel jumper};
+\end{tikzpicture}
+\caption{Rangkaian KY-040 ke Arduino Uno. CLK dihubungkan ke pin interupsi D2 agar setiap pulsa
+tercatat waktunya oleh ISR; DT dihubungkan ke D3.}
+\end{figure}
+
+\subsection{Daftar komponen}
+Pada kolom Versi, S berarti dipakai pada simulasi dan H berarti dipakai pada perangkat keras.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Komponen dan alat percobaan.}
+\label{tab:komponen}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cp{2.7cm}p{3.7cm}p{4.2cm}cc@{}}
+\toprule
+No & Komponen & Spesifikasi & Fungsi & Jml & Versi \\
+\midrule
+1 & Arduino Uno & ATmega328P, 16 MHz, pin interupsi D2 dan D3 & mencatat waktu pulsa dengan \texttt{micros()}, mengirim data lewat Serial & 1 & S, H \\
+2 & Encoder KY-040 & sekitar 20 pulsa/putaran, keluaran kuadratur (CLK, DT) & mengukur sudut putar katrol & 1 & S, H \\
+3 & Katrol & cakram pejal, $M\approx 0{,}2$ kg, $r\approx 3$ cm & benda berputar yang diuji & 1 & H \\
+4 & Poros dan bantalan & sesuai diameter katrol & tumpuan katrol; sumber torsi gesek $\tau_f$ & 1 set & H \\
+5 & Tali & ringan, tidak melar & menghubungkan $m_1$ dan $m_2$ melalui katrol & 1 & H \\
+6 & Beban & 0,05 sampai 0,35 kg, bervariasi & $m_1$ dan $m_2$ & 1 set & H \\
+7 & Statif atau penyangga & tinggi jatuh minimal 0,6 m & menahan katrol dan ruang jatuh beban & 1 & H \\
+8 & Neraca digital & resolusi 0,01 g & menimbang beban dan katrol & 1 & H \\
+9 & Jangka sorong dan meteran & resolusi 0,02 mm dan 1 mm & mengukur $r$ dan tinggi jatuh & 1 set & H \\
+10 & Breadboard dan kabel jumper & --- & menyambung KY-040 ke Arduino & 1 set & H \\
+11 & Kabel USB A--B & --- & daya dan Serial 115200 baud & 1 & S, H \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Perangkat lunak: Wokwi atau Tinkercad (simulasi Arduino), Python~3 dengan NumPy
+(pengolahan data), Gnuplot (grafik), dan \LaTeX\ atau Overleaf (laporan).
+
+\subsection{Hasil simulasi Arduino (Wokwi)}
+Sketch dijalankan pada Wokwi dengan mode simulasi virtual ($m_1=0{,}10$ kg, $m_2=\mArd$ kg; parameter
+lain sama dengan \texttt{params.py}). Serial Monitor mengeluarkan \nPulsaArd\ baris \texttt{pulsa,t\_us},
+dengan pulsa terakhir pada $t=\tAkhirArd$ s (Gambar~\ref{fig:wokwi}). Hasil Serial disimpan pada
+\texttt{data/arduino\_wokwi\_m2\_0.18.csv} dan diolah dengan \texttt{bandingkan\_arduino.py}: kecocokan
+$\theta(t)=at^2+bt+c$ memberikan $\alpha=\alphaArd$ rad/s$^2$, atau $a=\alpha r=\aArd$ m/s$^2$.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/wokwi_screenshot.png}{%
+  \includegraphics[width=0.95\textwidth]{wokwi_screenshot.png}}{%
+  \fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering
+  \textbf{[Tempel screenshot Wokwi di sini]}\\[4pt]
+  Simpan sebagai \texttt{figures/wokwi\_screenshot.png}\\
+  (tampilkan kode bagian atas dan Serial Monitor)}}}
+\caption{Simulasi sketch \texttt{atwood\_encoder.ino} pada Wokwi (Arduino Uno, mode simulasi virtual).}
+\label{fig:wokwi}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Percepatan beban untuk $m_1=0{,}10$ kg dan $m_2=\mArd$ kg.}
+\label{tab:arduino}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Sumber & $a$ (m/s$^2$) \\
+\midrule
+Arduino (Wokwi, fit $\theta(t)$) & \aArd \\
+Python, data encoder (rata-rata 3 ulangan) & \aPy \\
+Model 3, persamaan (\ref{eq:lengkap}) & \aMdl \\
+\midrule
+Selisih Arduino terhadap Python & \selisihAP\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Selisihnya sangat kecil karena sketch dan generator data Python memakai parameter fisika yang sama.
+Karena itu perbandingan ini menguji \emph{rantai pengukuran}, yaitu pencatatan waktu pulsa dan kecocokan
+kuadratik, dan bukan menguji fisikanya secara independen. Perbedaan kecil yang tersisa berasal dari
+integrasi Euler semi-implisit berpresisi 32 bit pada Arduino (RK4 pada Python) dan dari rata-rata tiga
+ulangan Python yang memuat sebaran torsi gesek 5\,\%.
+
+\section{Verifikasi dan Batas Validasi}
+\subsection{Hasil kalibrasi}
+Regresi pada lima variasi $m_2$ (dengan $m_1=0{,}10$ kg, tiga ulangan tiap titik) memberikan
+$I=$ \Ifit\ dan $\tau_f=$ \taufit\ dengan $R^2=\Rsq$. Nilai $I$ hasil regresi sedikit lebih besar
+daripada nilai geometri $I_{\text{geom}}=$ \Igeom, sesuai dugaan karena hub dan poros ikut berputar.
+
+\subsection{Perbandingan model dengan data}
+Tabel~\ref{tab:hasil} membandingkan percepatan terukur dengan tiga model. Baris ``uji'' memakai
+pasangan massa yang \emph{tidak} dipakai dalam regresi, sehingga merupakan uji prediksi sebenarnya.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Percepatan $a$ (m/s$^2$) terukur dan hasil model; angka dalam kurung adalah galat relatif (\%).}
+\label{tab:hasil}
+\begin{tabular}{@{}lrrrlll@{}}
+\toprule
+Set & $m_1$ (kg) & $m_2$ (kg) & $a_{\text{data}}$ & Model 1 & Model 2 & Model 3 \\
+\midrule
+\input{results/tabel_hasil.tex}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Rata-rata galat mutlak: Model~1 sebesar \errIdealKal\,\% (kalibrasi) dan \errIdealVal\,\% (uji);
+Model~2 sebesar \errIKal\,\% dan \errIVal\,\%; Model~3 sebesar \errFullKal\,\% dan \errFullVal\,\%.
+
+\subsection{Batas validasi}
+\begin{enumerate}
+  \item \textbf{Tali slip.} Model mengandaikan tali tidak slip terhadap katrol ($a=\alpha r$); anggapan
+        ini gagal bila perbedaan tegangan $T_2/T_1$ melebihi batas gesekan tali pada alur.
+  \item \textbf{Gesekan kental diabaikan.} Simulator memuat torsi $b\omega$; pada $\omega\approx 50$ rad/s
+        besarnya sekitar 10\,\% dari $\tau_f$, sehingga percepatan sebenarnya tidak persis konstan dan
+        galat model 3 tidak pernah tepat nol.
+  \item \textbf{Selisih massa kecil.} Pada $m_2-m_1=0{,}02$ kg torsi penggerak hanya sekitar enam kali
+        torsi gesek. Pada selisih yang lebih kecil, gesekan statis dapat menahan katrol sama sekali.
+  \item \textbf{Regresi.} Nilai $\tau$ dihitung dari $\alpha$ yang sama dengan sumbu-$x$, sehingga galat
+        keduanya berkorelasi dan ketidakpastian $I$ dan $\tau_f$ hasil regresi kemungkinan terlalu kecil.
+  \item \textbf{Data virtual.} Struktur model dan simulator hampir sama, sehingga kecocokan model 3
+        jauh lebih baik daripada yang akan didapat pada perangkat keras nyata.
+\end{enumerate}
+
+%=============================================================================
+\section{Eksperimen Numerik dan Analisis}
+\subsection{Lintasan sudut}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig1_trajektori.png}
+\caption{Sudut katrol terhadap waktu. Model ideal jelas melebihi data, model 2 mendekat tetapi masih
+terlalu cepat, dan model 3 berimpit dengan titik data.}
+\end{figure}
+
+\subsection{Regresi}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig2_regresi.png}
+\caption{Torsi terhadap percepatan sudut. Titik data jatuh pada garis lurus: kemiringan $=I$, titik potong $=\tau_f$.}
+\end{figure}
+
+\subsection{Galat tiap model}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig3_galat.png}
+\caption{Galat relatif percepatan. Lima pasangan pertama adalah data kalibrasi, tiga pasangan terakhir data uji.}
+\end{figure}
+
+Galat model 1 terbesar ketika massa total kecil, sesuai persamaan (\ref{eq:galat}). Pada pasangan
+$m_1/m_2=0{,}10/0{,}12$, galat model 2 masih tinggi karena selisih massa kecil membuat torsi gesek
+berbobot besar dibanding torsi penggerak. Setelah $\tau_f$ dimasukkan, galat turun mendekati nol.
+
+\subsection{Variasi momen inersia katrol}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig4_galat_vs_I.png}
+\caption{Galat model ideal terhadap $I$ katrol untuk tiga pasangan massa (persamaan \ref{eq:galat}).
+Garis putus-putus menandai $I$ katrol yang dipakai.}
+\end{figure}
+
+Galat naik linear terhadap $I$ dan turun bila massa total diperbesar. Katrol dapat diabaikan hanya
+bila beban jauh lebih berat daripada $M/2$; untuk katrol yang dipakai, anggapan tersebut menyebabkan
+galat sekitar 40\,\% pada $m_1+m_2=0{,}25$ kg.
+
+%=============================================================================
+\section{Kesimpulan}
+\begin{enumerate}
+  \item Menganggap katrol tak bermassa menghasilkan galat percepatan sekitar \errIdealKal\,\% pada rancangan
+        ini; galat $=\dfrac{I/r^2}{m_1+m_2}$.
+  \item Model $\sum\tau=I\alpha$ dengan torsi gesek menjelaskan data dengan galat \errFullKal\,\%
+        (kalibrasi) dan \errFullVal\,\% (uji), dengan $I=$ \Ifit\ dan $\tau_f=$ \taufit.
+  \item Model berlaku bila tali tidak slip dan selisih massa cukup besar dibanding gesekan; gesekan kental
+        dan resolusi encoder menjadi batas ketelitiannya.
+  \item Pada perangkat keras nyata, galat akan lebih besar dan perlu dianalisis dengan ketidakpastian lengkap.
+\end{enumerate}
+
+\appendix
+\section{Pembagian tugas dan kontribusi anggota}
+\begin{tabular}{@{}lp{9cm}@{}}
+\toprule
+Anggota & Kontribusi \\
+\midrule
+\textbf{Alhaadi} & \textbf{Mengerjakan laporan dinamika rotasi} \\
+\textbf{Marvel} & \textbf{Mengerjakan laporan mekanika fluida} \\
+\bottomrule
+\end{tabular}
+
+\begin{thebibliography}{9}
+\bibitem{modul} A. Radhy, \emph{Modul Fisika Terapan: Dinamika Rotasi (Part 1)}, Teknik Instrumentasi,
+  Fakultas Vokasi, Institut Teknologi Sepuluh Nopember.
+\bibitem{hrw} D. Halliday, R. Resnick, dan J. Walker, \emph{Fundamentals of Physics}, Wiley.
+\bibitem{gum} JCGM 100:2008, \emph{Evaluation of measurement data: Guide to the expression of uncertainty
+  in measurement (GUM)}.
+\end{thebibliography}
+
+\end{document}

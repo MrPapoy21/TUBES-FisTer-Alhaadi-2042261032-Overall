@@ -1,0 +1,16 @@
+Q_normal_Lpm=37.74
+v_normal=2.002
+Re=39960
+p_b_kPa=66.57
+Q1_Lpm=39.84
+Q2_Lpm=36.80
+Qb_Lpm=3.037
+iterasi=31
+v_jet=11.55
+tinggi_jet=6.80
+hilang_L_hari=4373
+hilang_m3_bulan=131.2
+p2_normal_kPa=50.00
+p2_bocor_kPa=47.55
+t_deteksi=123
+alarm_palsu=0

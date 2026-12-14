@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "author": "Tubes Fisika Terapan",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 200,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd2004",
+      "id": "lcd",
+      "top": -80,
+      "left": 0,
+      "attrs": {
+        "pins": "i2c"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potP",
+      "top": 470,
+      "left": 0,
+      "attrs": {
+        "label": "Tekanan PDAM",
+        "value": "512"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potD",
+      "top": 470,
+      "left": 110,
+      "attrs": {
+        "label": "Diameter bocor",
+        "value": "384"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potX",
+      "top": 470,
+      "left": 220,
+      "attrs": {
+        "label": "Lokasi bocor",
+        "value": "614"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn",
+      "top": 480,
+      "left": 340,
+      "attrs": {
+        "color": "blue",
+        "label": "GANTI LAYAR"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledHijau",
+      "top": 60,
+      "left": 400,
+      "attrs": {
+        "color": "green",
+        "label": "NORMAL"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledMerah",
+      "top": 60,
+      "left": 460,
+      "attrs": {
+        "color": "red",
+        "label": "BOCOR"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 150,
+      "left": 380,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 150,
+      "left": 440,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz",
+      "top": 50,
+      "left": 530,
+      "attrs": {
+        "volume": "0.2"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "uno:tx",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "uno:rx",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "lcd:GND",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "lcd:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "lcd:SDA",
+      "uno:A4",
+      "green",
+      []
+    ],
+    [
+      "lcd:SCL",
+      "uno:A5",
+      "blue",
+      []
+    ],
+    [
+      "potP:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "potP:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "potP:SIG",
+      "uno:A0",
+      "orange",
+      []
+    ],
+    [
+      "potD:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "potD:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "potD:SIG",
+      "uno:A1",
+      "orange",
+      []
+    ],
+    [
+      "potX:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "potX:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "potX:SIG",
+      "uno:A2",
+      "orange",
+      []
+    ],
+    [
+      "btn:1.l",
+      "uno:2",
+      "violet",
+      []
+    ],
+    [
+      "btn:2.l",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "uno:5",
+      "r1:1",
+      "green",
+      []
+    ],
+    [
+      "r1:2",
+      "ledHijau:A",
+      "green",
+      []
+    ],
+    [
+      "ledHijau:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:6",
+      "r2:1",
+      "red",
+      []
+    ],
+    [
+      "r2:2",
+      "ledMerah:A",
+      "red",
+      []
+    ],
+    [
+      "ledMerah:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bz:1",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bz:2",
+      "uno:8",
+      "gold",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
